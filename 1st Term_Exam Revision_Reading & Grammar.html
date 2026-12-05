@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1st Term Exam Revision Hub | Interactive Practice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Word Tiles Animation & Styling */
+    .word-tile {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+    }
+    .word-tile:active {
+      transform: scale(0.95);
+    }
+
+    /* Matching Item States */
+    .match-card {
+      transition: all 0.18s ease;
+    }
+    .match-card.selected {
+      background-color: #4f46e5 !important;
+      color: #ffffff !important;
+      border-color: #4f46e5 !important;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+    .match-card.matched {
+      background-color: #ecfdf5 !important;
+      color: #065f46 !important;
+      border-color: #10b981 !important;
+    }
+    .match-card.wrong-shake {
+      animation: shake 0.35s ease-in-out;
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* Custom Scrollbar for Nav */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Active Input Focus for Word Bank */
+    .wb-slot.active-slot {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    .wb-tile-used {
+      opacity: 0.35;
+      text-decoration: line-through;
+      pointer-events: none;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      .print-block { display: block !important; }
+    }
+  </style>
+</head>
+<body class="antialiased pb-20">
+
+  <!-- TOP HERO HEADER -->
+  <header class="bg-gradient-to-r from-indigo-900 via-indigo-700 to-sky-700 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-semibold mb-2 backdrop-blur-sm">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span>1st Term Exam Revision Worksheet · Interactive Edition</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
+            <span>1st Term Exam Revision Hub</span>
+          </h1>
+          <p class="text-indigo-100 text-sm sm:text-base mt-1">
+            Complete interactive practice covering Reading Part (A–H) and Grammar Part (A–J) with instant checking &amp; reset controls
+          </p>
+        </div>
+
+        <!-- Score & Progress Card -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 min-w-[240px] shadow-inner">
+          <div class="flex items-center justify-between text-sm font-semibold mb-1.5">
+            <span class="flex items-center gap-1.5 text-indigo-100">
+              <i data-lucide="award" class="w-4 h-4 text-amber-300"></i>
+              Total Score
+            </span>
+            <span id="total-score-text" class="text-amber-300 font-extrabold text-base">0 / 137</span>
+          </div>
+          <div class="w-full bg-indigo-950/60 rounded-full h-2.5 overflow-hidden">
+            <div id="total-score-bar" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="text-[11px] text-indigo-200 mt-1.5 text-right" id="score-percentage">Progress: 0%</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STICKY NAVIGATION & GLOBAL CONTROLS -->
+  <div class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- View Filter Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="setViewFilter('all')" id="tab-all" class="view-tab px-4 py-2 rounded-full text-sm font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="layers" class="w-4 h-4"></i> All Sections
+        </button>
+        <button onclick="setViewFilter('reading')" id="tab-reading" class="view-tab px-4 py-2 rounded-full text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="book-open" class="w-4 h-4 text-indigo-600"></i> Reading Part (A–H)
+        </button>
+        <button onclick="setViewFilter('grammar')" id="tab-grammar" class="view-tab px-4 py-2 rounded-full text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="pen-tool" class="w-4 h-4 text-emerald-600"></i> Grammar Part (A–J)
+        </button>
+      </div>
+
+      <!-- Global Action Buttons -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="globalCheckAll()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i> Check All
+        </button>
+        <button onclick="globalShowAll()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="eye" class="w-4 h-4"></i> Show All Answers
+        </button>
+        <button onclick="globalResetAll()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-10">
+
+    <!-- ======================================================================
+         SECTION 1: READING PART (A - H)
+         ====================================================================== -->
+    <div id="section-reading" class="space-y-8">
+      <div class="flex items-center gap-3 border-b-2 border-indigo-200 pb-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg shadow">R</div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Reading Part</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Unit 2 (5G &amp; Technology) &amp; Unit 3 (Teenage Stress &amp; Superfoods)</p>
+        </div>
+      </div>
+
+      <!-- READING PART A: MEANINGS (MATCHING) -->
+      <section id="card-R_A" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-xs">Reading Part A</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Meanings — Vocabulary Matching (Unit 2 &amp; Unit 3)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Click a word on the left, then click its matching definition on the right (click 🔊 to listen).</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('R_A')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('R_A')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('R_A')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-8" id="container-R_A"></div>
+      </section>
+
+      <!-- READING PART B: SYNONYMS (2-CHOICE MCQ) -->
+      <section id="card-R_B" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-xs">Reading Part B</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Synonyms — Multiple Choice (10 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Choose the correct synonym for each clue.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('R_B')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('R_B')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('R_B')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4" id="container-R_B"></div>
+      </section>
+
+      <!-- READING PART C: ANTONYMS (2-CHOICE MCQ) -->
+      <section id="card-R_C" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-xs">Reading Part C</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Antonyms — Multiple Choice (10 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Choose the word with the opposite meaning.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('R_C')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('R_C')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('R_C')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4" id="container-R_C"></div>
+      </section>
+
+      <!-- READING PART D: PHRASAL VERBS (2-CHOICE MCQ) -->
+      <section id="card-R_D" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-xs">Reading Part D</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Phrasal Verbs — Multiple Choice (8 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Choose the best phrasal verb to complete each sentence.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('R_D')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('R_D')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('R_D')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-4" id="container-R_D"></div>
+      </section>
+
+      <!-- READING PART E: SENTENCE-MAKING & TRANSLATION (REORDERING) -->
+      <section id="card-R_E" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-xs">Reading Part E</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Sentence-making — Sentence Reordering (3 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Click the word tiles in the correct order to form each sentence (click a placed tile to return it).</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('R_E')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('R_E')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('R_E')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-5" id="container-R_E"></div>
+      </section>
+
+      <!-- READING PART F: QUESTIONS SHORT (FILL IN THE BLANK) -->
+      <section id="card-R_F" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-xs">Reading Part F</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Questions (Short) — Short Answer Fill-in (9 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Type your answer based on the reading passages.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('R_F')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('R_F')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('R_F')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-4" id="container-R_F"></div>
+      </section>
+
+      <!-- READING PART G: QUESTIONS LONG (WORD BANK CLOZE) -->
+      <section id="card-R_G" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-xs">Reading Part G</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Questions (Long) — Word Bank Cloze (8 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Select a blank and click a word from the Word Bank to fill it in (click a filled blank to return the word).</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('R_G')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('R_G')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('R_G')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-5" id="container-R_G"></div>
+      </section>
+
+      <!-- READING PART H: SEEN DICTATION -->
+      <section id="card-R_H" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-extrabold text-xs">Reading Part H</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Seen Dictation — Fill-in-the-Blank &amp; Audio</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Fill in each numbered blank, then check or view answers for each blank, passage, or the whole section.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <select id="tts-rate" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700">
+              <option value="0.7">Speed 0.7x (Slow)</option>
+              <option value="0.85" selected>Speed 0.85x (Dictation)</option>
+              <option value="1.0">Speed 1.0x (Normal)</option>
+            </select>
+            <button onclick="checkSection('R_H')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('R_H')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('R_H')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-6" id="container-R_H"></div>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 2: GRAMMAR PART (A - J)
+         ====================================================================== -->
+    <div id="section-grammar" class="space-y-8">
+      <div class="flex items-center gap-3 border-b-2 border-emerald-200 pb-3 pt-4">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-lg shadow">G</div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Grammar Part</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Tenses, Active &amp; Passive Voice, Comparatives, Pronouns, Connectives &amp; Sentence Rewriting</p>
+        </div>
+      </div>
+
+      <!-- GRAMMAR PART A: TABLES OF TENSES (MATCHING) -->
+      <section id="card-G_A" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-extrabold text-xs">Grammar Part A</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Tables of Tenses — Active &amp; Passive Matching (7 Tenses)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Select a tense on the left, then match both its Active Voice and Passive Voice forms.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('G_A')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('G_A')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('G_A')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6" id="container-G_A"></div>
+      </section>
+
+      <!-- GRAMMAR PART B: ACTIVE VOICE (3-CHOICE MCQ) -->
+      <section id="card-G_B" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-extrabold text-xs">Grammar Part B</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Active Voice — Multiple Choice (12 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Choose the correct form of the verbs given in ACTIVE voice.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('G_B')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('G_B')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('G_B')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-4" id="container-G_B"></div>
+      </section>
+
+      <!-- GRAMMAR PART C: SIMPLE PRESENT / PAST PASSIVE (FILL IN BLANK) -->
+      <section id="card-G_C" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-extrabold text-xs">Grammar Part C</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Simple Present / Simple Past Passive (6 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Complete the sentences with the simple present or simple past tense in PASSIVE voice.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('G_C')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('G_C')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('G_C')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-4" id="container-G_C"></div>
+      </section>
+
+      <!-- GRAMMAR PART D: PRESENT / PAST CONTINUOUS PASSIVE (FILL IN BLANK) -->
+      <section id="card-G_D" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-extrabold text-xs">Grammar Part D</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Present / Past Continuous Passive (6 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Complete the sentences with the present continuous or past continuous tense in PASSIVE voice.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('G_D')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('G_D')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('G_D')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-4" id="container-G_D"></div>
+      </section>
+
+      <!-- GRAMMAR PART E: MIXED PASSIVE VOICE (FILL IN BLANK) -->
+      <section id="card-G_E" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-extrabold text-xs">Grammar Part E</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Mixed Passive Voice (8 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Complete the sentences with the correct form of the given verbs in PASSIVE voice.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('G_E')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('G_E')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('G_E')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-4" id="container-G_E"></div>
+      </section>
+
+      <!-- GRAMMAR PART F: ACTIVE OR PASSIVE (2-CHOICE MCQ) -->
+      <section id="card-G_F" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-extrabold text-xs">Grammar Part F</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Identify Active (A) or Passive (P) (5 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Identify if each sentence is active (A) or passive (P).</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('G_F')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('G_F')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('G_F')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-4" id="container-G_F"></div>
+      </section>
+
+      <!-- GRAMMAR PART G: ADJECTIVES OR ADVERBS (FILL IN BLANK) -->
+      <section id="card-G_G" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-extrabold text-xs">Grammar Part G</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Adjectives or Adverbs (6 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Complete the sentences with the correct form of the given adjectives or adverbs.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('G_G')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('G_G')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('G_G')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-4" id="container-G_G"></div>
+      </section>
+
+      <!-- GRAMMAR PART H: PRONOUNS & POSSESSIVES (MCQ) -->
+      <section id="card-G_H" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-extrabold text-xs">Grammar Part H</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Pronouns &amp; Possessives — Multiple Choice (8 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Choose the best pronoun or possessive form for each blank.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('G_H')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('G_H')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('G_H')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-4" id="container-G_H"></div>
+      </section>
+
+      <!-- GRAMMAR PART I: CONNECTIVES (MCQ) -->
+      <section id="card-G_I" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-extrabold text-xs">Grammar Part I</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Connectives &amp; Linking Words — Multiple Choice (8 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Choose the best connective for each sentence.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('G_I')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('G_I')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('G_I')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-4" id="container-G_I"></div>
+      </section>
+
+      <!-- GRAMMAR PART J: REWRITE SENTENCES (REORDERING) -->
+      <section id="card-G_J" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-extrabold text-xs">Grammar Part J</span>
+              <h3 class="text-lg font-extrabold text-slate-800">Rewrite the Sentences — Sentence Reordering (7 Questions)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Click the word tiles in the correct order to rewrite each sentence as instructed.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button onclick="checkSection('G_J')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> Check</button>
+            <button onclick="showSection('G_J')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Show Answers</button>
+            <button onclick="resetSection('G_J')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6 space-y-5" id="container-G_J"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       1. COMPLETE DATA DEFINITIONS (STRICTLY MAPPED TO WORKSHEET)
+       ========================================================================== */
+
+    // Reading Part A: Meanings (Matching)
+    const data_R_A = {
+      unit2: [
+        { id: "ra_u2_1", word: "panic", pos: "v.", def: "to suddenly feel so worried or frightened that you cannot think or behave calmly or reasonably" },
+        { id: "ra_u2_2", word: "relieved", pos: "adj.", def: "happy that sth. unpleasant has not happened or has ended" },
+        { id: "ra_u2_3", word: "identify", pos: "v.", def: "to recognize sb. or something and say or prove who or what that person or thing is" },
+        { id: "ra_u2_4", word: "destroy", pos: "v.", def: "to damage sth. so badly that it cannot be used" },
+        { id: "ra_u2_5", word: "convince", pos: "v.", def: "to persuade sb. or make sb. certain" },
+        { id: "ra_u2_6", word: "apologize", pos: "v.", def: "to tell sb. that you are sorry for having done sth. that has caused problems or unhappiness for them" },
+        { id: "ra_u2_7", word: "invention", pos: "n.", def: "sth. that has never been made before, or the process of creating sth. that has never been made before" },
+        { id: "ra_u2_8", word: "invade", pos: "v.", def: "to enter a country by force with large numbers of soldiers in order to take possession of it" },
+        { id: "ra_u2_9", word: "untrustworthy", pos: "adj.", def: "not able to be trusted" },
+        { id: "ra_u2_10", word: "emergency", pos: "n.", def: "sth. dangerous or serious, such as an accident, that happens suddenly or unexpectedly and needs fast action in order to avoid harmful results" }
+      ],
+      unit3: [
+        { id: "ra_u3_1", word: "stress", pos: "n.", def: "pressure or worry caused by the problems in sb.’s life" },
+        { id: "ra_u3_2", word: "perform", pos: "v.", def: "to work or function (well or badly)" },
+        { id: "ra_u3_3", word: "concern", pos: "n.", def: "a feeling of worry, especially one that is shared by many people" },
+        { id: "ra_u3_4", word: "struggle", pos: "v.", def: "to try very hard to do sth. when it is difficult or when there are a lot of problems" },
+        { id: "ra_u3_5", word: "extremely", pos: "adv.", def: "to a very high degree" },
+        { id: "ra_u3_6", word: "lighten", pos: "v.", def: "to reduce the amount of work, debt, worry, etc. that sb. has" },
+        { id: "ra_u3_7", word: "beneficial", pos: "adj.", def: "improving a situation; having a helpful or useful effect" },
+        { id: "ra_u3_8", word: "trigger", pos: "v.", def: "to make sth. happen suddenly" },
+        { id: "ra_u3_9", word: "increase", pos: "v.", def: "to become or to make sth. greater in amount, number, value, etc." },
+        { id: "ra_u3_10", word: "vital", pos: "adj.", def: "necessary or essential in order for sth. to succeed or exist" }
+      ]
+    };
+
+    // Reading Part B: Synonyms (2-choice)
+    const data_R_B = [
+      { id: "rb_1", prompt: "1. unreliable and cannot be trusted", options: ["untrustworthy", "relieved"], ans: "untrustworthy" },
+      { id: "rb_2", prompt: "2. creation", options: ["emergency", "invention"], ans: "invention" },
+      { id: "rb_3", prompt: "3. damage", options: ["destroy", "convince"], ans: "destroy" },
+      { id: "rb_4", prompt: "4. recognize", options: ["apologize", "identify"], ans: "identify" },
+      { id: "rb_5", prompt: "5. happy (that sth. unpleasant ended)", options: ["relieved", "vital"], ans: "relieved" },
+      { id: "rb_6", prompt: "6. function", options: ["trigger", "perform"], ans: "perform" },
+      { id: "rb_7", prompt: "7. helpful", options: ["beneficial", "extremely"], ans: "beneficial" },
+      { id: "rb_8", prompt: "8. trying very hard", options: ["invading", "struggling"], ans: "struggling" },
+      { id: "rb_9", prompt: "9. essential", options: ["vital", "untrustworthy"], ans: "vital" },
+      { id: "rb_10", prompt: "10. reduce", options: ["increase", "lighten"], ans: "lighten" }
+    ];
+
+    // Reading Part C: Antonyms (2-choice)
+    const data_R_C = [
+      { id: "rc_1", prompt: "1. open", options: ["close", "whisper"], ans: "close" },
+      { id: "rc_2", prompt: "2. play", options: ["sink", "work"], ans: "work" },
+      { id: "rc_3", prompt: "3. lose", options: ["win", "catch"], ans: "win" },
+      { id: "rc_4", prompt: "4. question", options: ["learn", "answer"], ans: "answer" },
+      { id: "rc_5", prompt: "5. shout", options: ["whisper", "stand"], ans: "whisper" },
+      { id: "rc_6", prompt: "6. sit", options: ["lend", "stand"], ans: "stand" },
+      { id: "rc_7", prompt: "7. float", options: ["sink", "close"], ans: "sink" },
+      { id: "rc_8", prompt: "8. throw", options: ["catch", "work"], ans: "catch" },
+      { id: "rc_9", prompt: "9. borrow", options: ["win", "lend"], ans: "lend" },
+      { id: "rc_10", prompt: "10. teach", options: ["learn", "answer"], ans: "learn" }
+    ];
+
+    // Reading Part D: Phrasal Verbs (2-choice)
+    const data_R_D = [
+      { id: "rd_1", prompt: "1. If you have trouble with your homework, don't be shy to ______ help.", options: ["ask for", "break into"], ans: "ask for" },
+      { id: "rd_2", prompt: "2. Last night, thieves tried to ______ the jewellery shop through the back window.", options: ["cheer up", "break into"], ans: "break into" },
+      { id: "rd_3", prompt: "3. Jogging every morning helps ______ your stamina and immune system.", options: ["build up", "get rid of"], ans: "build up" },
+      { id: "rd_4", prompt: "4. Sorry, I am driving right now. Can I ______ you ______ in ten minutes?", options: ["go after", "call ... back"], ans: "call ... back" },
+      { id: "rd_5", prompt: "5. Nurses work hard to ______ sick patients in the hospital.", options: ["care for", "ask for"], ans: "care for" },
+      { id: "rd_6", prompt: "6. Let's buy some flowers to ______ Sarah ______ because she failed her driving test.", options: ["build up", "cheer ... up"], ans: "cheer ... up" },
+      { id: "rd_7", prompt: "7. You should ______ those old broken toys to make room in your wardrobe.", options: ["get rid of", "care for"], ans: "get rid of" },
+      { id: "rd_8", prompt: "8. The police officers immediately ran out to ______ the fleeing suspect.", options: ["call back", "go after"], ans: "go after" }
+    ];
+
+    // Reading Part E: Sentence Reordering
+    const data_R_E = [
+      {
+        id: "re_1",
+        prompt: "1. Pattern: Apart from ...",
+        tokens: ["Apart from", "my phone,", "I", "put", "all my things", "away."],
+        ans: "Apart from my phone, I put all my things away."
+      },
+      {
+        id: "re_2",
+        prompt: "2. Pattern: As for ...",
+        tokens: ["As for me,", "I", "cope with", "stress", "by", "listening to music."],
+        ans: "As for me, I cope with stress by listening to music."
+      },
+      {
+        id: "re_3",
+        prompt: "3. Pattern: As a result, ...",
+        tokens: ["Tom saved a cat", "from the fire.", "As a result,", "he", "is regarded as", "a hero."],
+        ans: "Tom saved a cat from the fire. As a result, he is regarded as a hero."
+      }
+    ];
+
+    // Reading Part F: Short Questions (Fill-in-the-blank)
+    const data_R_F = [
+      { id: "rf_1", unit: "Unit 2", q: "1. Where did Mark find his phone?", valid: ["on a shelf", "in the wardrobe", "on a shelf / in the wardrobe", "shelf", "wardrobe"], displayAns: "on a shelf / in the wardrobe" },
+      { id: "rf_2", unit: "Unit 2", q: "2. What kind of podcast was Mark listening to when he lost his phone?", valid: ["smartphone addiction", "monophobia", "smartphone addiction / monophobia"], displayAns: "smartphone addiction / monophobia" },
+      { id: "rf_3", unit: "Unit 2", q: "3. What did the vandals destroy since they were afraid of the radiation?", valid: ["5g towers", "5g tower"], displayAns: "5G towers" },
+      { id: "rf_4", unit: "Unit 2", q: "4. Who commented on the blog post?", valid: ["john, edwin, paula", "john edwin paula", "john, edwin and paula"], displayAns: "John, Edwin, Paula" },
+      { id: "rf_5", unit: "Unit 3", q: "5. Where can this article be found?", valid: ["from an american magazine", "an american magazine", "american magazine"], displayAns: "from an American magazine" },
+      { id: "rf_6", unit: "Unit 3", q: "6. Teenagers are facing certain issues, list ONE of the issues that may cause them to feel overwhelmed.", valid: ["interpersonal relationships", "social issues", "perform well academically", "interpersonal relationships / social issues / perform well academically"], displayAns: "interpersonal relationships / social issues / perform well academically" },
+      { id: "rf_7", unit: "Unit 3", q: "7. What health problems that teenagers have reported struggling with are mentioned in paragraph one? (list TWO only)", valid: ["anxiety", "depression", "mental disorders", "anxiety / depression / mental disorders"], displayAns: "anxiety / depression / mental disorders" },
+      { id: "rf_8", unit: "Unit 3", q: "8. What is the possible consequence of a high intake of processed grains and fried foods?", valid: ["increase the risk of depression", "risk of depression", "depression"], displayAns: "increase the risk of depression" },
+      { id: "rf_9", unit: "Unit 3", q: "9. How do we call the foods which are considered as a better option than other foods?", valid: ["superfoods", "superfood"], displayAns: "superfoods" }
+    ];
+
+    // Reading Part G: Long Questions (Expanded removed words + Word Bank)
+    const wordBank_R_G = [
+      "5G tower", "inventions", "telegram", "telephone", "examples",
+      "restrict", "always", "find", "way", "misuse", "technology",
+      "Scientists", "agreed", "harmless", "vandals", "believed", "unsafe",
+      "diet", "help", "improve", "mood",
+      "prevent", "stress-related", "health", "issues", "improve",
+      "relax", "packed", "full", "sugar", "salt",
+      "superfoods", "extra-healthy", "natural", "rich", "nutrients",
+      "balanced", "diet", "best", "option"
+    ];
+
+    const data_R_G = [
+      {
+        id: "rg_1", unit: "Unit 2",
+        q: "1. List all the examples used to show that people have been afraid of new technology.",
+        parts: ["The story of the ", " and the ", " of the ", " and ", " were the ", "."],
+        ans: ["5G tower", "inventions", "telegram", "telephone", "examples"]
+      },
+      {
+        id: "rg_2", unit: "Unit 2",
+        q: "2. Are there any ways to restrict people from misusing technology based on Paula’s view? Why?",
+        parts: ["No, there aren’t. People will ", " ", " a ", " to ", " ", "."],
+        ans: ["always", "find", "way", "misuse", "technology"]
+      },
+      {
+        id: "rg_3", unit: "Unit 2",
+        q: "3. What were the opinions toward 5G?",
+        parts: ["", " ", " that 5G is ", ", but the ", " ", " it is ", "."],
+        ans: ["Scientists", "agreed", "harmless", "vandals", "believed", "unsafe"]
+      },
+      {
+        id: "rg_4", unit: "Unit 3",
+        q: "4. What can we learn from reading this passage?",
+        parts: ["Our ", " may ", " ", " our ", "."],
+        ans: ["diet", "help", "improve", "mood"]
+      },
+      {
+        id: "rg_5", unit: "Unit 3",
+        q: "5. What is the important way to prevent us from getting stress-related health issues?",
+        parts: ["We should ", " our ", " to ", " ", " ", "."],
+        ans: ["improve", "diet", "prevent", "stress-related", "health", "issues"]
+      },
+      {
+        id: "rg_6", unit: "Unit 3",
+        q: "6. Why aren’t we advised to relax ourselves with junk foods?",
+        parts: ["It is because they are ", " ", " of ", " and ", "."],
+        ans: ["packed", "full", "sugar", "salt"]
+      },
+      {
+        id: "rg_7", unit: "Unit 3",
+        q: "7. Why are the superfoods thought to be extra-healthy?",
+        parts: ["It is because they are ", " and ", " in ", "."],
+        ans: ["natural", "rich", "nutrients"]
+      },
+      {
+        id: "rg_8", unit: "Unit 3",
+        q: "8. At the end of the passage, what is the most important message given by the author?",
+        parts: ["A ", " ", " is the ", " ", "."],
+        ans: ["balanced", "diet", "best", "option"]
+      }
+    ];
+
+    // Reading Part H: Seen Dictation (Matched to worksheet images)
+    const data_R_H = [
+      {
+        id: "rh_1",
+        title: "Unit 2 – Seen Dictation",
+        instruction: "",
+        fullText: "Throughout history, people have often been afraid of new technology. Therefore, we shouldn’t be surprised that people feared 5G. For example, when the telegraph was first introduced, people were saying it would ruined the English language since you could only transmit short messages.",
+        template: "Throughout {{1}}, people have often been {{2}} of new {{3}}. {{4}}, we shouldn’t be {{5}} that people {{6}} 5G. For {{7}}, when the {{8}} was first {{9}}, people were saying it would {{10}} the English {{11}} since you could only {{12}} short {{13}}.",
+        blanks: [
+          "history", "afraid", "technology", "Therefore", "surprised", "feared",
+          "example", "telegraph", "introduced", "ruined", "language", "transmit", "messages"
+        ]
+      },
+      {
+        id: "rh_2",
+        title: "Seen Dictation - Unit 3_Text 1",
+        instruction: "Complete the following paragraph using the correct words according to the text in Unit 3.",
+        fullText: "Do yourself and your mental health a favor. Rather than continuing to gobble junk foods that are easy and familiar, try to avoid them and add some superfoods to your diet instead. Sprinkle blueberries on your breakfast cereal each morning. Munch on nuts during recess at school. Have a fresh pomegranate juice on your way home.",
+        template: "Do yourself and your mental health a favor. Rather than continuing to {{1}} junk foods that are {{2}} and {{3}}, try to {{4}} them and add some {{5}} to your {{6}} instead. {{7}} blueberries on your {{8}} cereal each morning. {{9}} on nuts during {{10}} at school. Have a fresh pomegranate juice on your way home.",
+        blanks: [
+          "gobble", "easy", "familiar", "avoid", "superfoods",
+          "diet", "Sprinkle", "breakfast", "Munch", "recess"
+        ]
+      }
+    ];
+
+    // Grammar Part A: Tables of Tenses (Matching)
+    const data_G_A = [
+      { id: "ga_1", tense: "Simple Present", active: "write / writes", passive: "is / am / are + written" },
+      { id: "ga_2", tense: "Simple Past", active: "wrote", passive: "was / were + written" },
+      { id: "ga_3", tense: "Present Continuous", active: "is / am / are + writing", passive: "is / am / are + being + written" },
+      { id: "ga_4", tense: "Past Continuous", active: "was / were + writing", passive: "was / were + being + written" },
+      { id: "ga_5", tense: "Present Perfect", active: "have / has + written", passive: "have / has + been + written" },
+      { id: "ga_6", tense: "Simple Future", active: "will + write", passive: "will + be + written" },
+      { id: "ga_7", tense: "be going to", active: "is / am / are going to + write", passive: "is / am / are going to + be + written" }
+    ];
+
+    // Grammar Part B: Active Voice (3-Choice MCQ)
+    const data_G_B = [
+      { id: "gb_1", prompt: "1. One of my cousins ______ (write) for the local paper every Friday.", options: ["writes", "write", "is writing"], ans: "writes" },
+      { id: "gb_2", prompt: "2. Mr Chan ______ (not teach) us on Wednesdays.", options: ["don't teach", "doesn't teach", "didn't teach"], ans: "doesn't teach" },
+      { id: "gb_3", prompt: "3. How often ______ your sister ______ (practise) the piano?", options: ["do ... practise", "does ... practises", "does ... practise"], ans: "does ... practise" },
+      { id: "gb_4", prompt: "4. We ______ (catch) the early ferry last Saturday.", options: ["catch", "caught", "were catching"], ans: "caught" },
+      { id: "gb_5", prompt: "5. She ______ (not tell) me about the change yesterday.", options: ["didn't tell", "doesn't tell", "didn't told"], ans: "didn't tell" },
+      { id: "gb_6", prompt: "6. Why ______ you ______ (leave) the party so early last night?", options: ["do ... leave", "did ... left", "did ... leave"], ans: "did ... leave" },
+      { id: "gb_7", prompt: "7. The baby ______ (sleep) upstairs at the moment, so please be quiet.", options: ["sleeps", "is sleeping", "was sleeping"], ans: "is sleeping" },
+      { id: "gb_8", prompt: "8. What ______ you ______ (look) for at the moment?", options: ["are ... looking", "do ... look", "were ... looking"], ans: "are ... looking" },
+      { id: "gb_9", prompt: "9. While I ______ (write) my essay, the power went off.", options: ["wrote", "am writing", "was writing"], ans: "was writing" },
+      { id: "gb_10", prompt: "10. Ken ______ (not finish) his coursework yet, so he can't go out.", options: ["didn't finish", "hasn't finished", "haven't finished"], ans: "hasn't finished" },
+      { id: "gb_11", prompt: "11. It's freezing in here. ______ you ______ (close) the window, please?", options: ["Will ... close", "Do ... close", "Are ... closing"], ans: "Will ... close" },
+      { id: "gb_12", prompt: "12. Look at those dark clouds! It ______ (rain).", options: ["rains", "rained", "is going to rain"], ans: "is going to rain" }
+    ];
+
+    // Grammar Part C: Simple Present / Past Passive (Fill in blank)
+    const data_G_C = [
+      { id: "gc_1", parts: ["1. English ", " (speak) in more than fifty countries."], ans: [["is spoken"]] },
+      { id: "gc_2", parts: ["2. The classrooms ", " (not clean) every day."], ans: [["are not cleaned", "aren't cleaned"]] },
+      { id: "gc_3", parts: ["3. How often ", " the windows ", " (clean)?"], ans: [["are"], ["cleaned"]] },
+      { id: "gc_4", parts: ["4. The winning photograph ", " (choose) by the head teacher yesterday."], ans: [["was chosen"]] },
+      { id: "gc_5", parts: ["5. Those letters ", " (not send) last week."], ans: [["were not sent", "weren't sent"]] },
+      { id: "gc_6", parts: ["6. Where ", " these shoes ", " (make)?"], ans: [["were", "are"], ["made"]] }
+    ];
+
+    // Grammar Part D: Present / Past Continuous Passive (Fill in blank)
+    const data_G_D = [
+      { id: "gd_1", parts: ["1. The swimming pool ", " (clean) right now, so it’s closed today."], ans: [["is being cleaned"]] },
+      { id: "gd_2", parts: ["2. Don't sit on those chairs — they ", " (not use) now."], ans: [["are not being used", "aren't being used"]] },
+      { id: "gd_3", parts: ["3. Why ", " the gym ", " (paint) at the moment? The concert is next week!"], ans: [["is"], ["being painted"]] },
+      { id: "gd_4", parts: ["4. When I arrived, the hall ", " (decorate) for the concert."], ans: [["was being decorated"]] },
+      { id: "gd_5", parts: ["5. The exam papers ", " (not mark) when I left, so the results weren’t ready."], ans: [["were not being marked", "weren't being marked"]] },
+      { id: "gd_6", parts: ["6. What ", " (discuss) when you walked into the meeting?"], ans: [["was being discussed"]] }
+    ];
+
+    // Grammar Part E: Mixed Passive Voice (Fill in blank)
+    const data_G_E = [
+      { id: "ge_1", parts: ["1. Every year, thousands of trees ", " (plant) in the city parks."], ans: [["are planted"]] },
+      { id: "ge_2", parts: ["2. These windows ", " (not clean) very often."], ans: [["are not cleaned", "aren't cleaned"]] },
+      { id: "ge_3", parts: ["3. When ", " the first bridge ", " (build) across the river?"], ans: [["was"], ["built"]] },
+      { id: "ge_4", parts: ["4. The new library ", " (just / open), so let's go and have a look."], ans: [["has just been opened"]] },
+      { id: "ge_5", parts: ["5. Why ", " the main road ", " (close) at the moment?"], ans: [["is"], ["being closed"]] },
+      { id: "ge_6", parts: ["6. While we were waiting, the stage ", " (prepare) for the show."], ans: [["was being prepared"]] },
+      { id: "ge_7", parts: ["7. The old stadium ", " (not knock down) after all — the council has changed its mind."], ans: [["will not be knocked down", "won't be knocked down", "is not going to be knocked down", "isn't going to be knocked down"]] },
+      { id: "ge_8", parts: ["8. ", " the exam results ", " (send) out next Friday?"], ans: [["Will", "Are"], ["be sent", "going to be sent"]] }
+    ];
+
+    // Grammar Part F: Identify A or P (2-Choice MCQ)
+    const data_G_F = [
+      { id: "gf_1", prompt: "1. The window ______ (break) by the boys during the football match yesterday.", ans: "P", verbHint: "was broken" },
+      { id: "gf_2", prompt: "2. The boys ______ (break) a window during the football match yesterday.", ans: "A", verbHint: "broke" },
+      { id: "gf_3", prompt: "3. This song ______ (play) on the radio every morning.", ans: "P", verbHint: "is played" },
+      { id: "gf_4", prompt: "4. My grandmother ______ (grow) vegetables in her garden every summer.", ans: "A", verbHint: "grows" },
+      { id: "gf_5", prompt: "5. The new shop ______ (open) by the mayor next Saturday.", ans: "P", verbHint: "will be opened" }
+    ];
+
+    // Grammar Part G: Adjectives or Adverbs (Fill in blank)
+    const data_G_G = [
+      { id: "gg_1", parts: ["1. My new laptop is twice ", " (light) my old one, so I can carry it anywhere."], ans: [["as light as"]] },
+      { id: "gg_2", parts: ["2. The suitcase was ", " (heavy) for me to lift, so a porter helped me."], ans: [["too heavy"]] },
+      { id: "gg_3", parts: ["3. My new phone is ", " (good) my old one in every way."], ans: [["better than"]] },
+      { id: "gg_4", parts: ["4. The ", " (early) you leave, the ", " (soon) you arrive."], ans: [["earlier"], ["sooner"]] },
+      { id: "gg_5", parts: ["5. It was ", " (bad) film I have ever seen."], ans: [["the worst"]] },
+      { id: "gg_6", parts: ["6. Shanghai is one of ", " (large) cities in China."], ans: [["the largest"]] }
+    ];
+
+    // Grammar Part H: Pronouns & Possessives (3-Choice MCQ)
+    const data_G_H = [
+      { id: "gh_1", prompt: "1. Last Saturday my sister and (1) ______ visited our grandparents.", options: ["A. I", "B. me", "C. my"], ans: "A. I" },
+      { id: "gh_2", prompt: "2. (2) ______ live in a small flat near the sea.", options: ["A. They", "B. Them", "C. Their"], ans: "A. They" },
+      { id: "gh_3", prompt: "3. Grandma cooked lunch for (3) ______.", options: ["A. we", "B. us", "C. our"], ans: "B. us" },
+      { id: "gh_4", prompt: "4. In the afternoon we listened to Grandpa carefully while (4) ______ showed us his old photographs.", options: ["A. he", "B. him", "C. his"], ans: "A. he" },
+      { id: "gh_5", prompt: "5. “These photos are (5) ______ now,” he said.", options: ["A. my", "B. mine", "C. me"], ans: "B. mine" },
+      { id: "gh_6", prompt: "6. “I took (6) ______ when I was young.”", options: ["A. they", "B. them", "C. their"], ans: "B. them" },
+      { id: "gh_7", prompt: "7. My sister looked at (7) ______ grandparents and smiled.", options: ["A. our", "B. us", "C. ours"], ans: "A. our" },
+      { id: "gh_8", prompt: "8. In the evening (8) ______ all went home happily.", options: ["A. we", "B. us", "C. our"], ans: "A. we" }
+    ];
+
+    // Grammar Part I: Connectives (3-Choice MCQ)
+    const data_G_I = [
+      { id: "gi_1", prompt: "1. The football match was cancelled ______ the heavy rain.", options: ["A. because", "B. although", "C. because of"], ans: "C. because of" },
+      { id: "gi_2", prompt: "2. She stayed at home ______ she was feeling ill.", options: ["A. because", "B. because of", "C. so"], ans: "A. because" },
+      { id: "gi_3", prompt: "3. ______ it was raining heavily, we still went hiking.", options: ["A. However", "B. Although", "C. Because of"], ans: "B. Although" },
+      { id: "gi_4", prompt: "4. The hotel was expensive. ______, the service was excellent.", options: ["A. Therefore", "B. Because", "C. However"], ans: "C. However" },
+      { id: "gi_5", prompt: "5. It was raining heavily, ______ we decided to stay indoors.", options: ["A. because", "B. so", "C. although"], ans: "B. so" },
+      { id: "gi_6", prompt: "6. He missed the deadline. ______, his application was rejected.", options: ["A. Therefore", "B. However", "C. Although"], ans: "A. Therefore" },
+      { id: "gi_7", prompt: "7. We can either take the bus ______ walk to the library; it's only ten minutes.", options: ["A. but", "B. so", "C. or"], ans: "C. or" },
+      { id: "gi_8", prompt: "8. He wanted to buy the jacket, ______ he didn't have enough money.", options: ["A. so", "B. but", "C. or"], ans: "B. but" }
+    ];
+
+    // Grammar Part J: Rewrite Sentences (Reordering)
+    const data_G_J = [
+      {
+        id: "gj_1",
+        prompt: "1. My brother doesn’t watch television on school nights. (Negative → Positive)",
+        tokens: ["My brother", "watches", "television", "on school nights."],
+        ans: "My brother watches television on school nights."
+      },
+      {
+        id: "gj_2",
+        prompt: "2. They were playing football in the park. (Positive → Question)",
+        tokens: ["Were", "they", "playing", "football", "in the park?"],
+        ans: "Were they playing football in the park?"
+      },
+      {
+        id: "gj_3",
+        prompt: "3. Does Amy use the computer every day? (Question → Positive)",
+        tokens: ["Amy", "uses", "the computer", "every day."],
+        ans: "Amy uses the computer every day."
+      },
+      {
+        id: "gj_4",
+        prompt: "4. The boys broke the window during the match. (Active → Passive, Statement)",
+        tokens: ["The window", "was broken", "by the boys", "during the match."],
+        ans: "The window was broken by the boys during the match."
+      },
+      {
+        id: "gj_5",
+        prompt: "5. They are painting the school hall at the moment. (Active → Passive, Statement)",
+        tokens: ["The school hall", "is being painted", "by them", "at the moment."],
+        ans: "The school hall is being painted by them at the moment."
+      },
+      {
+        id: "gj_6",
+        prompt: "6. Did the teacher mark our tests? (Active → Passive, Question)",
+        tokens: ["Were", "our tests", "marked", "by the teacher?"],
+        ans: "Were our tests marked by the teacher?"
+      },
+      {
+        id: "gj_7",
+        prompt: "7. When will they announce the results? (Active → Passive, Question)",
+        tokens: ["When", "will", "the results", "be announced", "by them?"],
+        ans: "When will the results be announced by them?"
+      }
+    ];
+
+    /* ==========================================================================
+       2. STATE MANAGEMENT & UTILITY HELPERS
+       ========================================================================== */
+    const state = {
+      scores: {},
+      matchRA: { unit2: {}, unit3: {}, selectedWord: null },
+      matchGA: { active: {}, passive: {}, selectedTense: null, selectedType: null },
+      mcq: {},
+      reorder: {},
+      activeWordBankSlot: null,
+      activeDictSlot: null,
+      dictBoxWords: {},
+      dictSelected: {}
+    };
+
+    const TOTAL_QUESTIONS = 137;
+
+    function normalize(str) {
+      return String(str || "")
+        .trim()
+        .toLowerCase()
+        .replace(/’/g, "'")
+        .replace(/\s+/g, " ")
+        .replace(/[.?!]+$/, "");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speakText(text, e) {
+      if (e) e.stopPropagation();
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-GB";
+      const rateEl = document.getElementById("tts-rate");
+      utter.rate = rateEl ? parseFloat(rateEl.value) : 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateGlobalScore() {
+      const earned = Object.values(state.scores).reduce((sum, v) => sum + v, 0);
+      const pct = Math.round((earned / TOTAL_QUESTIONS) * 100);
+      document.getElementById("total-score-text").textContent = `${earned} / ${TOTAL_QUESTIONS}`;
+      document.getElementById("total-score-bar").style.width = `${pct}%`;
+      document.getElementById("score-percentage").textContent = `Progress: ${pct}%`;
+    }
+
+    function setViewFilter(filter) {
+      document.querySelectorAll(".view-tab").forEach(btn => {
+        btn.classList.remove("bg-indigo-600", "text-white", "shadow-sm");
+        btn.classList.add("text-slate-600", "hover:bg-slate-100");
+      });
+      const activeBtn = document.getElementById(`tab-${filter}`);
+      activeBtn.classList.add("bg-indigo-600", "text-white", "shadow-sm");
+      activeBtn.classList.remove("text-slate-600", "hover:bg-slate-100");
+
+      const rSec = document.getElementById("section-reading");
+      const gSec = document.getElementById("section-grammar");
+      if (filter === "all") {
+        rSec.style.display = "block";
+        gSec.style.display = "block";
+      } else if (filter === "reading") {
+        rSec.style.display = "block";
+        gSec.style.display = "none";
+      } else {
+        rSec.style.display = "none";
+        gSec.style.display = "block";
+      }
+    }
+
+    /* ==========================================================================
+       3. RENDERING FUNCTIONS FOR ALL SECTIONS
+       ========================================================================== */
+
+    // --- RENDER R_A: MATCHING (UNIT 2 & UNIT 3) ---
+    function render_R_A() {
+      const container = document.getElementById("container-R_A");
+      container.innerHTML = ["unit2", "unit3"].map(unitKey => {
+        const list = data_R_A[unitKey];
+        const shuffledDefs = shuffleArray(list);
+        const unitLabel = unitKey === "unit2" ? "Unit 2 Vocabulary (10 Items)" : "Unit 3 Vocabulary (10 Items)";
+        const badgeColor = unitKey === "unit2" ? "bg-indigo-600" : "bg-sky-600";
+
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full ${badgeColor} text-white text-xs font-bold">${unitLabel}</span>
+              <span class="text-xs text-slate-500 font-medium" id="status-ra-${unitKey}">Matched: 0 / 10</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <!-- Left Words -->
+              <div class="lg:col-span-4 space-y-2" id="ra-words-${unitKey}">
+                ${list.map((item, idx) => `
+                  <div onclick="selectRAWord('${unitKey}', '${item.id}')" id="ra-word-${item.id}"
+                    class="match-card cursor-pointer p-3 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-between hover:border-indigo-400">
+                    <div>
+                      <span class="font-extrabold text-slate-800">${idx + 1}. ${item.word}</span>
+                      <span class="text-xs italic text-slate-400 ml-1">(${item.pos})</span>
+                      <div class="text-[11px] font-bold text-indigo-600 mt-0.5 hidden" id="ra-tag-${item.id}"></div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="checkRAItem('${unitKey}', '${item.id}', event)" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition" title="Check this item">Check</button>
+                      <button type="button" onclick="showRAItem('${unitKey}', '${item.id}', event)" class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold transition" title="Show answer">Answer</button>
+                      <button type="button" onclick="speakText('${item.word}', event)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700" title="Listen">
+                        <i data-lucide="volume-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <!-- Right Definitions -->
+              <div class="lg:col-span-8 space-y-2" id="ra-defs-${unitKey}">
+                ${shuffledDefs.map((item, idx) => {
+                  const letter = String.fromCharCode(65 + idx);
+                  return `
+                    <div onclick="selectRADef('${unitKey}', '${item.id}', '${letter}')" id="ra-def-${item.id}"
+                      class="match-card cursor-pointer p-3 rounded-xl bg-white border-2 border-slate-200 flex items-start gap-2.5 hover:border-indigo-400">
+                      <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${letter}</span>
+                      <span class="text-sm text-slate-700 leading-snug">${item.def}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectRAWord(unitKey, wordId) {
+      document.querySelectorAll(`#ra-words-${unitKey} .match-card`).forEach(el => el.classList.remove("selected"));
+      const el = document.getElementById(`ra-word-${wordId}`);
+      el.classList.add("selected");
+      state.matchRA.selectedWord = { unitKey, wordId };
+    }
+
+    function selectRADef(unitKey, defId, letter) {
+      const sel = state.matchRA.selectedWord;
+      if (!sel || sel.unitKey !== unitKey) return;
+
+      Object.keys(state.matchRA[unitKey]).forEach(wId => {
+        if (state.matchRA[unitKey][wId].defId === defId) {
+          delete state.matchRA[unitKey][wId];
+          const oldTag = document.getElementById(`ra-tag-${wId}`);
+          if (oldTag) oldTag.classList.add("hidden");
+        }
+      });
+
+      state.matchRA[unitKey][sel.wordId] = { defId, letter };
+
+      const tag = document.getElementById(`ra-tag-${sel.wordId}`);
+      tag.textContent = `Matched [${letter}]`;
+      tag.classList.remove("hidden");
+
+      document.getElementById(`ra-word-${sel.wordId}`).classList.remove("selected");
+      state.matchRA.selectedWord = null;
+
+      const count = Object.keys(state.matchRA[unitKey]).length;
+      document.getElementById(`status-ra-${unitKey}`).textContent = `Matched: ${count} / 10`;
+    }
+
+    // --- RENDER 2-CHOICE / 3-CHOICE MCQ HELPER ---
+    function renderMCQGrid(containerId, list, sectionKey, isTwoCol = true) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = list.map(q => `
+        <div id="box-${q.id}" class="p-4 rounded-xl border border-slate-200 bg-slate-50/40 transition">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div class="font-bold text-slate-800 text-sm sm:text-base">${q.prompt}</div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="checkItem('${sectionKey}', '${q.id}')" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">Check</button>
+              <button type="button" onclick="showItem('${sectionKey}', '${q.id}')" class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold transition">Answer</button>
+            </div>
+          </div>
+          <div class="grid ${q.options.length === 2 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-3'} gap-2.5">
+            ${q.options.map(opt => `
+              <button type="button" onclick="pickMCQ('${sectionKey}', '${q.id}', '${opt.replace(/'/g, "\\'")}')"
+                data-qid="${q.id}" data-opt="${opt}"
+                class="mcq-btn-${q.id} px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 text-left text-sm font-bold text-slate-700 transition flex items-center justify-between">
+                <span>${opt}</span>
+                <span class="opt-icon hidden"></span>
+              </button>
+            `).join("")}
+          </div>
+          <div id="fb-${q.id}" class="hidden mt-3 p-2.5 rounded-lg text-xs font-semibold"></div>
+        </div>
+      `).join("");
+    }
+
+    function pickMCQ(sectionKey, qid, opt) {
+      state.mcq[qid] = opt;
+      document.querySelectorAll(`.mcq-btn-${qid}`).forEach(btn => {
+        btn.classList.remove("border-indigo-600", "bg-indigo-50", "text-indigo-700");
+        if (btn.getAttribute("data-opt") === opt) {
+          btn.classList.add("border-indigo-600", "bg-indigo-50", "text-indigo-700");
+        }
+      });
+    }
+
+    // --- RENDER REORDERING SECTIONS (R_E & G_J) ---
+    function renderReorderSection(containerId, list, sectionKey) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = list.map(q => {
+        const shuffledTokens = shuffleArray(q.tokens.map((t, idx) => ({ text: t, origIdx: idx })));
+        state.reorder[q.id] = { selected: [], pool: shuffledTokens };
+
+        return `
+          <div id="box-${q.id}" class="p-4 rounded-xl border border-slate-200 bg-slate-50/40">
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div class="font-bold text-slate-800 text-sm sm:text-base">${q.prompt}</div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="checkItem('${sectionKey}', '${q.id}')" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">Check</button>
+                <button type="button" onclick="showItem('${sectionKey}', '${q.id}')" class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold transition">Answer</button>
+              </div>
+            </div>
+            
+            <!-- Answer Drop Area -->
+            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Your Sentence (click placed tiles to remove):</div>
+            <div id="reorder-ans-${q.id}" class="min-h-[52px] p-2.5 rounded-xl bg-white border-2 border-dashed border-indigo-300 flex flex-wrap gap-2 items-center mb-3">
+              <span class="text-xs text-slate-400 italic">Click tiles below to build the sentence...</span>
+            </div>
+
+            <!-- Word Tiles Pool -->
+            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Word Tiles:</div>
+            <div id="reorder-pool-${q.id}" class="flex flex-wrap gap-2"></div>
+
+            <div id="fb-${q.id}" class="hidden mt-3 p-3 rounded-lg text-xs font-semibold"></div>
+          </div>
+        `;
+      }).join("");
+
+      list.forEach(q => refreshReorderUI(q.id));
+    }
+
+    function refreshReorderUI(qid) {
+      const data = state.reorder[qid];
+      const ansEl = document.getElementById(`reorder-ans-${qid}`);
+      const poolEl = document.getElementById(`reorder-pool-${qid}`);
+
+      if (data.selected.length === 0) {
+        ansEl.innerHTML = `<span class="text-xs text-slate-400 italic">Click tiles below to build the sentence...</span>`;
+      } else {
+        ansEl.innerHTML = data.selected.map((poolIdx, selPos) => {
+          const token = data.pool[poolIdx];
+          return `
+            <button type="button" onclick="removeReorderToken('${qid}', ${selPos})"
+              class="word-tile px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-sm shadow-sm hover:bg-indigo-700">
+              ${token.text}
+            </button>
+          `;
+        }).join("");
+      }
+
+      poolEl.innerHTML = data.pool.map((token, poolIdx) => {
+        const isUsed = state.reorder[qid].selected.includes(poolIdx);
+        return `
+          <button type="button" onclick="addReorderToken('${qid}', ${poolIdx})" ${isUsed ? "disabled" : ""}
+            class="word-tile px-3 py-1.5 rounded-lg border font-bold text-sm ${
+              isUsed
+                ? "bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed"
+                : "bg-white text-slate-800 border-slate-300 hover:border-indigo-500 hover:bg-indigo-50 shadow-sm"
+            }">
+            ${token.text}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function addReorderToken(qid, poolIdx) {
+      if (!state.reorder[qid].selected.includes(poolIdx)) {
+        state.reorder[qid].selected.push(poolIdx);
+        refreshReorderUI(qid);
+      }
+    }
+
+    function removeReorderToken(qid, selPos) {
+      state.reorder[qid].selected.splice(selPos, 1);
+      refreshReorderUI(qid);
+    }
+
+    // --- RENDER R_F: SHORT QUESTIONS (FILL IN BLANK) ---
+    function render_R_F() {
+      const container = document.getElementById("container-R_F");
+      container.innerHTML = data_R_F.map(q => `
+        <div id="box-${q.id}" class="p-4 rounded-xl border border-slate-200 bg-slate-50/40">
+          <div class="flex items-start justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${q.unit === 'Unit 2' ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-sky-700'}">${q.unit}</span>
+              <span class="font-bold text-slate-800 text-sm sm:text-base">${q.q}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="checkItem('R_F', '${q.id}')" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">Check</button>
+              <button type="button" onclick="showItem('R_F', '${q.id}')" class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold transition">Answer</button>
+            </div>
+          </div>
+          <input type="text" id="inp-${q.id}" placeholder="Type your answer here..."
+            class="w-full mt-1.5 px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold text-slate-800 bg-white" />
+          <div id="fb-${q.id}" class="hidden mt-2.5 p-2.5 rounded-lg text-xs font-semibold"></div>
+        </div>
+      `).join("");
+    }
+
+    // --- RENDER R_G: LONG QUESTIONS (WORD BANK CLOZE) ---
+    function render_R_G() {
+      const container = document.getElementById("container-R_G");
+      const shuffledBank = shuffleArray(wordBank_R_G);
+
+      const bankHtml = `
+        <div class="p-4 rounded-xl bg-indigo-50/90 border-2 border-indigo-300 sticky top-16 z-20 shadow-sm">
+          <div class="text-xs font-extrabold text-indigo-900 mb-2 flex items-center justify-between gap-2 flex-wrap">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+              <span>Word Bank (select a blank below, then click a word to fill it in):</span>
+            </span>
+            <span class="text-[11px] text-indigo-600 font-semibold">${shuffledBank.length} Words Available</span>
+          </div>
+          <div id="rg-wordbank-pool" class="flex flex-wrap gap-2">
+            ${shuffledBank.map((w, wIdx) => `
+              <button type="button" id="rg-wb-btn-${wIdx}" data-word="${w}" onclick="fillWordBankSlot('${w.replace(/'/g, "\\'")}', ${wIdx})"
+                class="rg-wb-btn px-3 py-1 rounded-lg bg-white border border-indigo-300 hover:bg-indigo-600 hover:text-white text-indigo-800 font-bold text-xs sm:text-sm shadow-sm transition">
+                ${w}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      const questionsHtml = data_R_G.map(q => {
+        let sentenceHtml = "";
+        q.parts.forEach((p, idx) => {
+          sentenceHtml += `<span>${p}</span>`;
+          if (idx < q.ans.length) {
+            const slotId = `${q.id}_${idx}`;
+            sentenceHtml += `
+              <button type="button" id="wb-${slotId}" onclick="handleWBSlotClick('${slotId}')"
+                title="Click to select blank; click filled blank to return word"
+                class="wb-slot inline-flex items-center justify-center min-w-[104px] sm:min-w-[122px] h-8 mx-1 px-2.5 py-0.5 rounded-lg border-2 border-dashed border-indigo-300 bg-indigo-50/40 text-center font-bold text-indigo-700 text-sm focus:outline-none cursor-pointer align-middle transition">
+                <span class="wb-slot-text text-xs text-slate-400">(${idx + 1})</span>
+              </button>
+            `;
+          }
+        });
+
+        return `
+          <div id="box-${q.id}" class="p-4 rounded-xl border border-slate-200 bg-slate-50/40">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${q.unit === 'Unit 2' ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-sky-700'}">${q.unit}</span>
+                <span class="font-bold text-slate-800 text-sm sm:text-base">${q.q}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="checkItem('R_G', '${q.id}')" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">Check</button>
+                <button type="button" onclick="showItem('R_G', '${q.id}')" class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold transition">Answer</button>
+              </div>
+            </div>
+            <div class="text-sm sm:text-base text-slate-700 leading-loose bg-white p-3.5 rounded-xl border border-slate-200">
+              ${sentenceHtml}
+            </div>
+            <div id="fb-${q.id}" class="hidden mt-2.5 p-2.5 rounded-lg text-xs font-semibold"></div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = bankHtml + questionsHtml;
+      const firstSlot = document.querySelector(".wb-slot");
+      if (firstSlot) setActiveWBSlot(firstSlot.id.replace("wb-", ""));
+    }
+
+    function syncRGWordBankUsedState() {
+      const usedWords = new Set();
+      document.querySelectorAll(".wb-slot").forEach(slot => {
+        const val = slot.getAttribute("data-value") || "";
+        if (val.trim()) usedWords.add(normalize(val));
+      });
+      document.querySelectorAll(".rg-wb-btn").forEach(btn => {
+        const w = normalize(btn.getAttribute("data-word") || "");
+        if (usedWords.has(w)) {
+          btn.classList.add("wb-tile-used");
+        } else {
+          btn.classList.remove("wb-tile-used");
+        }
+      });
+    }
+
+    function clearWBSlot(slotId) {
+      const el = document.getElementById(`wb-${slotId}`);
+      if (!el) return;
+      const idx = slotId.split("_").pop();
+      el.setAttribute("data-value", "");
+      el.classList.remove("border-solid", "border-indigo-500", "bg-indigo-50", "border-emerald-500", "bg-emerald-50", "border-rose-500", "bg-rose-50");
+      el.classList.add("border-dashed", "border-indigo-300", "bg-indigo-50/40");
+      el.innerHTML = `<span class="wb-slot-text text-xs text-slate-400">(${parseInt(idx, 10) + 1})</span>`;
+      syncRGWordBankUsedState();
+    }
+
+    function handleWBSlotClick(slotId) {
+      const el = document.getElementById(`wb-${slotId}`);
+      if (!el) return;
+      const currentVal = (el.getAttribute("data-value") || "").trim();
+      if (currentVal) {
+        clearWBSlot(slotId);
+        setActiveWBSlot(slotId);
+        return;
+      }
+      setActiveWBSlot(slotId);
+    }
+
+    function setActiveWBSlot(slotId) {
+      document.querySelectorAll(".wb-slot").forEach(el => el.classList.remove("active-slot"));
+      const el = document.getElementById(`wb-${slotId}`);
+      if (el) {
+        el.classList.add("active-slot");
+        state.activeWordBankSlot = slotId;
+      }
+    }
+
+    function fillWordBankSlot(word) {
+      let targetId = state.activeWordBankSlot;
+      if (!targetId || !(document.getElementById(`wb-${targetId}`))) {
+        const firstEmpty = Array.from(document.querySelectorAll(".wb-slot")).find(el => !(el.getAttribute("data-value") || "").trim());
+        if (firstEmpty) targetId = firstEmpty.id.replace("wb-", "");
+      }
+      if (!targetId) return;
+
+      const el = document.getElementById(`wb-${targetId}`);
+      if (el) {
+        el.setAttribute("data-value", word);
+        el.classList.remove("border-dashed", "border-indigo-300", "bg-indigo-50/40", "border-rose-500", "bg-rose-50");
+        el.classList.add("border-solid", "border-indigo-500", "bg-indigo-50");
+        el.innerHTML = `<span class="font-extrabold text-indigo-800">${word}</span>`;
+        syncRGWordBankUsedState();
+
+        const allSlots = Array.from(document.querySelectorAll(".wb-slot"));
+        const currIdx = allSlots.indexOf(el);
+        const nextSlot = allSlots.slice(currIdx + 1).find(s => !(s.getAttribute("data-value") || "").trim());
+        if (nextSlot) setActiveWBSlot(nextSlot.id.replace("wb-", ""));
+      }
+    }
+
+    // --- RENDER R_H: SEEN DICTATION (FILL-IN-THE-BLANK PER WORKSHEET IMAGES) ---
+    function render_R_H() {
+      const container = document.getElementById("container-R_H");
+      container.innerHTML = data_R_H.map((d, idx) => {
+        let clozeHtml = d.template.replace(/\{\{(\d+)\}\}/g, (_, numStr) => {
+          const bIdx = parseInt(numStr, 10) - 1;
+          return `<span class="inline-flex items-center gap-0.5 mx-1 align-middle">
+            <span class="text-xs font-extrabold text-indigo-600">${numStr}.</span>
+            <input type="text" id="dict-inp-${d.id}-${bIdx}" oninput="updateDictFilledCount('${d.id}')" placeholder="(${numStr})"
+              class="dict-inp-${d.id} w-28 sm:w-32 px-2.5 py-1 rounded-lg border-2 border-slate-300 focus:border-indigo-500 focus:outline-none text-center font-bold text-indigo-800 text-sm bg-white transition" />
+            <button type="button" onclick="showDictBlank('${d.id}', ${bIdx})" title="Show answer for #${numStr}"
+              class="px-1.5 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold transition">?</button>
+          </span>`;
+        });
+
+        const answerGridHtml = `
+          <div id="dict-ans-grid-${d.id}" class="hidden mt-4 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200">
+            <div class="text-xs font-extrabold text-amber-900 mb-2">Answer Key (${d.title}):</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2">
+              ${d.blanks.map((word, bIdx) => `
+                <div class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-200 text-xs font-bold text-slate-800">
+                  <span class="text-rose-600 mr-1">${bIdx + 1}.</span>${word}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        return `
+          <div id="box-${d.id}" class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="font-extrabold text-indigo-800 text-base">${d.title}</h4>
+                ${d.instruction ? `<p class="text-xs font-semibold text-slate-600 mt-0.5">${d.instruction}</p>` : ""}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="speakText(data_R_H[${idx}].fullText, event)" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Read Aloud
+                </button>
+                <button type="button" onclick="toggleDictView('${d.id}', 'read')" id="btn-read-${d.id}" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold">Full Text</button>
+                <button type="button" onclick="toggleDictView('${d.id}', 'cloze')" id="btn-cloze-${d.id}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Fill in Blanks</button>
+                <button type="button" onclick="checkDictPassage('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Check</button>
+                <button type="button" onclick="showDictPassage('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Answer</button>
+                <button type="button" onclick="resetDictPassage('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Reset</button>
+              </div>
+            </div>
+            <div id="dict-view-read-${d.id}" class="hidden p-4 rounded-xl bg-white border border-slate-200 text-slate-800 text-base leading-relaxed font-medium">
+              ${d.fullText}
+            </div>
+            <div id="dict-view-cloze-${d.id}" class="p-4 rounded-xl bg-white border border-slate-200 text-slate-800 text-base leading-loose font-medium">
+              <div>${clozeHtml}</div>
+              <div class="mt-3 flex items-center justify-between text-xs font-bold text-slate-500">
+                <span id="dict-count-${d.id}">Filled: 0 / ${d.blanks.length}</span>
+                <span>Click "?" next to any blank to view its answer individually</span>
+              </div>
+              ${answerGridHtml}
+            </div>
+            <div id="fb-${d.id}" class="hidden mt-3 p-2.5 rounded-lg text-xs font-semibold"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateDictFilledCount(dictId) {
+      const d = data_R_H.find(item => item.id === dictId);
+      if (!d) return;
+      let filled = 0;
+      d.blanks.forEach((_, bIdx) => {
+        const inp = document.getElementById(`dict-inp-${dictId}-${bIdx}`);
+        if (inp && inp.value.trim()) filled++;
+      });
+      const countEl = document.getElementById(`dict-count-${dictId}`);
+      if (countEl) countEl.textContent = `Filled: ${filled} / ${d.blanks.length}`;
+    }
+
+    function showDictBlank(dictId, bIdx) {
+      const d = data_R_H.find(item => item.id === dictId);
+      if (!d) return;
+      const inp = document.getElementById(`dict-inp-${dictId}-${bIdx}`);
+      if (!inp) return;
+      inp.value = d.blanks[bIdx];
+      inp.classList.remove("border-rose-500", "bg-rose-50", "text-rose-800");
+      inp.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+      updateDictFilledCount(dictId);
+    }
+
+    function checkDictPassage(dictId) {
+      const d = data_R_H.find(item => item.id === dictId);
+      if (!d) return;
+      toggleDictView(dictId, "cloze");
+      let correctCount = 0;
+      d.blanks.forEach((expected, bIdx) => {
+        const inp = document.getElementById(`dict-inp-${dictId}-${bIdx}`);
+        const val = normalize(inp.value);
+        const ok = val === normalize(expected);
+        inp.classList.remove("border-emerald-500", "bg-emerald-50", "text-emerald-800", "border-rose-500", "bg-rose-50", "text-rose-800");
+        inp.classList.add(ok ? "border-emerald-500" : "border-rose-500", ok ? "bg-emerald-50" : "bg-rose-50", ok ? "text-emerald-800" : "text-rose-800");
+        if (ok) correctCount++;
+      });
+      const allOk = correctCount === d.blanks.length;
+      state.scores[d.id] = allOk ? 1 : 0;
+      showFeedback(d.id, allOk, allOk
+        ? `✅ All ${d.blanks.length} blanks are correct!`
+        : `Score: ${correctCount} / ${d.blanks.length} blanks correct. Click "Answer" or "?" to view answers.`);
+      updateGlobalScore();
+    }
+
+    function showDictPassage(dictId) {
+      const d = data_R_H.find(item => item.id === dictId);
+      if (!d) return;
+      toggleDictView(dictId, "cloze");
+      d.blanks.forEach((expected, bIdx) => {
+        const inp = document.getElementById(`dict-inp-${dictId}-${bIdx}`);
+        if (inp) {
+          inp.value = expected;
+          inp.classList.remove("border-rose-500", "bg-rose-50", "text-rose-800");
+          inp.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+        }
+      });
+      const grid = document.getElementById(`dict-ans-grid-${dictId}`);
+      if (grid) grid.classList.remove("hidden");
+      updateDictFilledCount(dictId);
+      showFeedback(d.id, "info", `💡 All ${d.blanks.length} answers are shown above and in the Answer Key.`);
+    }
+
+    function resetDictPassage(dictId) {
+      const d = data_R_H.find(item => item.id === dictId);
+      if (!d) return;
+      delete state.scores[d.id];
+      d.blanks.forEach((_, bIdx) => {
+        const inp = document.getElementById(`dict-inp-${dictId}-${bIdx}`);
+        if (inp) {
+          inp.value = "";
+          inp.classList.remove("border-emerald-500", "bg-emerald-50", "text-emerald-800", "border-rose-500", "bg-rose-50", "text-rose-800");
+        }
+      });
+      const grid = document.getElementById(`dict-ans-grid-${dictId}`);
+      if (grid) grid.classList.add("hidden");
+      updateDictFilledCount(dictId);
+      clearFeedback(d.id);
+      updateGlobalScore();
+    }
+
+    function toggleDictView(id, mode) {
+      const readEl = document.getElementById(`dict-view-read-${id}`);
+      const clozeEl = document.getElementById(`dict-view-cloze-${id}`);
+      const btnRead = document.getElementById(`btn-read-${id}`);
+      const btnCloze = document.getElementById(`btn-cloze-${id}`);
+
+      if (mode === "read") {
+        readEl.classList.remove("hidden");
+        clozeEl.classList.add("hidden");
+        btnRead.className = "px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold";
+        btnCloze.className = "px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold";
+      } else {
+        readEl.classList.add("hidden");
+        clozeEl.classList.remove("hidden");
+        btnCloze.className = "px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold";
+        btnRead.className = "px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold";
+      }
+    }
+
+    // --- RENDER GRAMMAR PART A: TENSES MATCHING ---
+    function render_G_A() {
+      const container = document.getElementById("container-G_A");
+      const shuffledActive = shuffleArray(data_G_A);
+      const shuffledPassive = shuffleArray(data_G_A);
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Column 1: Tenses -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">1. Select Tense</div>
+            ${data_G_A.map((item, idx) => `
+              <div onclick="selectGATense('${item.id}')" id="ga-tense-${item.id}"
+                class="match-card cursor-pointer p-3 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-500">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-extrabold text-slate-800 text-sm">${idx + 1}. ${item.tense}</div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="checkGAItem('${item.id}', event)" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">Check</button>
+                    <button type="button" onclick="showGAItem('${item.id}', event)" class="px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold transition">Answer</button>
+                  </div>
+                </div>
+                <div class="mt-1.5 flex flex-wrap gap-1.5 text-[11px] font-bold">
+                  <span id="ga-badge-act-${item.id}" class="px-2 py-0.5 rounded bg-slate-100 text-slate-400">Active: Unmatched</span>
+                  <span id="ga-badge-pas-${item.id}" class="px-2 py-0.5 rounded bg-slate-100 text-slate-400">Passive: Unmatched</span>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Column 2: Active Formulas -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">2. Match Active Voice (write)</div>
+            ${shuffledActive.map((item, idx) => {
+              const code = `A${idx + 1}`;
+              return `
+                <div onclick="selectGAFormula('active', '${item.id}', '${code}')" id="ga-act-${item.id}"
+                  class="match-card cursor-pointer p-3 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-500 flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-xs">${code}</span>
+                  <span class="font-mono font-bold text-sm text-slate-800">${item.active}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- Column 3: Passive Formulas -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">3. Match Passive Voice (write)</div>
+            ${shuffledPassive.map((item, idx) => {
+              const code = `P${idx + 1}`;
+              return `
+                <div onclick="selectGAFormula('passive', '${item.id}', '${code}')" id="ga-pas-${item.id}"
+                  class="match-card cursor-pointer p-3 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-500 flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-extrabold text-xs">${code}</span>
+                  <span class="font-mono font-bold text-sm text-slate-800">${item.passive}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectGATense(tenseId) {
+      document.querySelectorAll("[id^='ga-tense-']").forEach(el => el.classList.remove("selected"));
+      document.getElementById(`ga-tense-${tenseId}`).classList.add("selected");
+      state.matchGA.selectedTense = tenseId;
+    }
+
+    function selectGAFormula(voiceType, formulaId, code) {
+      const tId = state.matchGA.selectedTense;
+      if (!tId) return;
+
+      state.matchGA[voiceType][tId] = { formulaId, code };
+      const badge = document.getElementById(`ga-badge-${voiceType === 'active' ? 'act' : 'pas'}-${tId}`);
+      badge.textContent = `${voiceType === 'active' ? 'Active' : 'Passive'}: [${code}]`;
+      badge.className = "px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+    }
+
+    // --- RENDER FILL-IN-THE-BLANK GRAMMAR (C, D, E, G) ---
+    function renderGrammarFill(containerId, list) {
+      const secKey = containerId.replace("container-", "");
+      const container = document.getElementById(containerId);
+      container.innerHTML = list.map(q => {
+        let html = "";
+        q.parts.forEach((p, idx) => {
+          html += `<span>${p}</span>`;
+          if (idx < q.ans.length) {
+            html += `<input type="text" id="gfill-${q.id}-${idx}" placeholder="Type answer" class="gfill-${q.id} inline-block w-40 sm:w-48 mx-1 px-3 py-1 rounded-lg border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-bold text-emerald-800 text-sm bg-white" />`;
+          }
+        });
+
+        return `
+          <div id="box-${q.id}" class="p-4 rounded-xl border border-slate-200 bg-slate-50/40">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-sm sm:text-base font-medium text-slate-800 leading-loose">${html}</div>
+              <div class="flex items-center gap-1 shrink-0 pt-1">
+                <button type="button" onclick="checkItem('${secKey}', '${q.id}')" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">Check</button>
+                <button type="button" onclick="showItem('${secKey}', '${q.id}')" class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold transition">Answer</button>
+              </div>
+            </div>
+            <div id="fb-${q.id}" class="hidden mt-2.5 p-2.5 rounded-lg text-xs font-semibold"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- RENDER GRAMMAR PART F: ACTIVE (A) OR PASSIVE (P) MCQ ---
+    function render_G_F() {
+      const container = document.getElementById("container-G_F");
+      container.innerHTML = data_G_F.map(q => `
+        <div id="box-${q.id}" class="p-4 rounded-xl border border-slate-200 bg-slate-50/40">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div class="font-bold text-slate-800 text-sm sm:text-base">${q.prompt}</div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="checkItem('G_F', '${q.id}')" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">Check</button>
+              <button type="button" onclick="showItem('G_F', '${q.id}')" class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold transition">Answer</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 max-w-md">
+            <button type="button" onclick="pickMCQ('G_F', '${q.id}', 'A')" data-opt="A"
+              class="mcq-btn-${q.id} px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-500 font-bold text-sm text-slate-700 transition">
+              A — Active
+            </button>
+            <button type="button" onclick="pickMCQ('G_F', '${q.id}', 'P')" data-opt="P"
+              class="mcq-btn-${q.id} px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-500 font-bold text-sm text-slate-700 transition">
+              P — Passive
+            </button>
+          </div>
+          <div id="fb-${q.id}" class="hidden mt-3 p-2.5 rounded-lg text-xs font-semibold"></div>
+        </div>
+      `).join("");
+    }
+
+    /* ==========================================================================
+       4. CHECK, SHOW ANSWERS & RESET ENGINE (PER SECTION & GLOBAL)
+       ========================================================================== */
+
+    function showFeedback(qid, isCorrect, text) {
+      const fb = document.getElementById(`fb-${qid}`);
+      const box = document.getElementById(`box-${qid}`);
+      if (fb) {
+        fb.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-rose-50", "text-rose-800", "border-rose-200", "bg-amber-50", "text-amber-900", "border-amber-200");
+        fb.classList.add("border");
+        if (isCorrect === true) {
+          fb.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
+        } else if (isCorrect === false) {
+          fb.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+        } else {
+          fb.classList.add("bg-amber-50", "text-amber-900", "border-amber-200");
+        }
+        fb.innerHTML = text;
+      }
+      if (box) {
+        box.classList.remove("border-emerald-400", "border-rose-400", "border-amber-400");
+        if (isCorrect === true) box.classList.add("border-emerald-400");
+        else if (isCorrect === false) box.classList.add("border-rose-400");
+      }
+    }
+
+    function clearFeedback(qid) {
+      const fb = document.getElementById(`fb-${qid}`);
+      const box = document.getElementById(`box-${qid}`);
+      if (fb) {
+        fb.classList.add("hidden");
+        fb.innerHTML = "";
+      }
+      if (box) {
+        box.classList.remove("border-emerald-400", "border-rose-400", "border-amber-400");
+      }
+    }
+
+    // --- CHECK SECTION ---
+    function checkSection(sec) {
+      if (sec === "R_A") {
+        ["unit2", "unit3"].forEach(uKey => {
+          data_R_A[uKey].forEach(item => {
+            const picked = state.matchRA[uKey][item.id];
+            const card = document.getElementById(`ra-word-${item.id}`);
+            card.classList.remove("matched", "wrong-shake");
+            if (picked && picked.defId === item.id) {
+              card.classList.add("matched");
+              state.scores[item.id] = 1;
+            } else {
+              card.classList.add("wrong-shake");
+              state.scores[item.id] = 0;
+            }
+          });
+        });
+      }
+
+      if (["R_B", "R_C", "R_D", "G_B", "G_F", "G_H", "G_I"].includes(sec)) {
+        const map = { R_B: data_R_B, R_C: data_R_C, R_D: data_R_D, G_B: data_G_B, G_F: data_G_F, G_H: data_G_H, G_I: data_G_I };
+        map[sec].forEach(q => {
+          const picked = state.mcq[q.id];
+          const ok = picked === q.ans;
+          state.scores[q.id] = ok ? 1 : 0;
+
+          document.querySelectorAll(`.mcq-btn-${q.id}`).forEach(btn => {
+            const optVal = btn.getAttribute("data-opt");
+            btn.classList.remove("border-emerald-500", "bg-emerald-50", "text-emerald-800", "border-rose-500", "bg-rose-50", "text-rose-800");
+            if (optVal === picked) {
+              btn.classList.add(ok ? "border-emerald-500" : "border-rose-500", ok ? "bg-emerald-50" : "bg-rose-50", ok ? "text-emerald-800" : "text-rose-800");
+            }
+          });
+
+          const ansDisplay = q.verbHint ? `${q.ans} (${q.verbHint})` : q.ans;
+          showFeedback(q.id, ok, ok ? `✅ Correct! Answer: <strong>${ansDisplay}</strong>` : `❌ Incorrect. Correct answer: <strong>${ansDisplay}</strong>`);
+        });
+      }
+
+      if (sec === "R_E" || sec === "G_J") {
+        const list = sec === "R_E" ? data_R_E : data_G_J;
+        list.forEach(q => {
+          const d = state.reorder[q.id];
+          const userSentence = d.selected.map(i => d.pool[i].text).join(" ");
+          const ok = normalize(userSentence) === normalize(q.ans);
+          state.scores[q.id] = ok ? 1 : 0;
+          showFeedback(q.id, ok, ok ? `✅ Correct!` : `❌ Incorrect. Answer: <strong>${q.ans}</strong>`);
+        });
+      }
+
+      if (sec === "R_F") {
+        data_R_F.forEach(q => {
+          const val = normalize(document.getElementById(`inp-${q.id}`).value);
+          const ok = val.length > 0 && q.valid.some(v => val.includes(normalize(v)) || (normalize(v).includes(val) && val.length >= 4));
+          state.scores[q.id] = ok ? 1 : 0;
+          showFeedback(q.id, ok, ok ? `✅ Correct! Answer: <strong>${q.displayAns}</strong>` : `❌ Incorrect. Answer: <strong>${q.displayAns}</strong>`);
+        });
+      }
+
+      if (sec === "R_G") {
+        data_R_G.forEach(q => {
+          let allOk = true;
+          q.ans.forEach((expected, idx) => {
+            const inp = document.getElementById(`wb-${q.id}_${idx}`);
+            const val = inp.getAttribute("data-value") || "";
+            const ok = normalize(val) === normalize(expected);
+            inp.classList.remove("border-emerald-500", "bg-emerald-50", "border-rose-500", "bg-rose-50");
+            inp.classList.add(ok ? "border-emerald-500" : "border-rose-500", ok ? "bg-emerald-50" : "bg-rose-50");
+            if (!ok) allOk = false;
+          });
+          state.scores[q.id] = allOk ? 1 : 0;
+          showFeedback(q.id, allOk, allOk ? `✅ Correct!` : `❌ Incorrect. Correct order: <strong>${q.ans.join(" → ")}</strong>`);
+        });
+      }
+
+      if (sec === "R_H") {
+        data_R_H.forEach(d => checkDictPassage(d.id));
+      }
+
+      if (sec === "G_A") {
+        data_G_A.forEach(item => {
+          const actPick = state.matchGA.active[item.id];
+          const pasPick = state.matchGA.passive[item.id];
+          const ok = actPick && pasPick && actPick.formulaId === item.id && pasPick.formulaId === item.id;
+          state.scores[item.id] = ok ? 1 : 0;
+          const card = document.getElementById(`ga-tense-${item.id}`);
+          card.classList.remove("matched", "wrong-shake");
+          card.classList.add(ok ? "matched" : "wrong-shake");
+        });
+      }
+
+      if (["G_C", "G_D", "G_E", "G_G"].includes(sec)) {
+        const map = { G_C: data_G_C, G_D: data_G_D, G_E: data_G_E, G_G: data_G_G };
+        map[sec].forEach(q => {
+          let allOk = true;
+          q.ans.forEach((validArr, idx) => {
+            const inp = document.getElementById(`gfill-${q.id}-${idx}`);
+            const userVal = normalize(inp.value);
+            const ok = validArr.some(v => normalize(v) === userVal);
+            inp.classList.remove("border-emerald-500", "bg-emerald-50", "border-rose-500", "bg-rose-50");
+            inp.classList.add(ok ? "border-emerald-500" : "border-rose-500", ok ? "bg-emerald-50" : "bg-rose-50");
+            if (!ok) allOk = false;
+          });
+          state.scores[q.id] = allOk ? 1 : 0;
+          const ansText = q.ans.map(a => a[0]).join(" ... ");
+          showFeedback(q.id, allOk, allOk ? `✅ Correct!` : `❌ Incorrect. Answer: <strong>${ansText}</strong>`);
+        });
+      }
+
+      updateGlobalScore();
+    }
+
+    // --- SHOW ANSWERS SECTION ---
+    function showSection(sec) {
+      if (sec === "R_A") {
+        ["unit2", "unit3"].forEach(uKey => {
+          data_R_A[uKey].forEach(item => {
+            const defEl = document.getElementById(`ra-def-${item.id}`);
+            const letter = defEl.querySelector("span").textContent;
+            state.matchRA[uKey][item.id] = { defId: item.id, letter };
+            const tag = document.getElementById(`ra-tag-${item.id}`);
+            tag.textContent = `Answer [${letter}]`;
+            tag.classList.remove("hidden");
+            const card = document.getElementById(`ra-word-${item.id}`);
+            card.classList.remove("wrong-shake", "selected");
+            card.classList.add("matched");
+          });
+          document.getElementById(`status-ra-${uKey}`).textContent = `Matched: 10 / 10`;
+        });
+      }
+
+      if (["R_B", "R_C", "R_D", "G_B", "G_F", "G_H", "G_I"].includes(sec)) {
+        const map = { R_B: data_R_B, R_C: data_R_C, R_D: data_R_D, G_B: data_G_B, G_F: data_G_F, G_H: data_G_H, G_I: data_G_I };
+        map[sec].forEach(q => {
+          state.mcq[q.id] = q.ans;
+          document.querySelectorAll(`.mcq-btn-${q.id}`).forEach(btn => {
+            const optVal = btn.getAttribute("data-opt");
+            btn.classList.remove("border-rose-500", "bg-rose-50", "text-rose-800", "border-indigo-600", "bg-indigo-50");
+            if (optVal === q.ans) {
+              btn.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+            }
+          });
+          const ansDisplay = q.verbHint ? `${q.ans} (${q.verbHint})` : q.ans;
+          showFeedback(q.id, "info", `💡 Answer: <strong>${ansDisplay}</strong>`);
+        });
+      }
+
+      if (sec === "R_E" || sec === "G_J") {
+        const list = sec === "R_E" ? data_R_E : data_G_J;
+        list.forEach(q => {
+          const ansEl = document.getElementById(`reorder-ans-${q.id}`);
+          ansEl.innerHTML = q.tokens.map(t => `
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-sm shadow-sm">${t}</span>
+          `).join("");
+          showFeedback(q.id, "info", `💡 Answer: <strong>${q.ans}</strong>`);
+        });
+      }
+
+      if (sec === "R_F") {
+        data_R_F.forEach(q => {
+          const inp = document.getElementById(`inp-${q.id}`);
+          inp.value = q.displayAns;
+          inp.classList.add("border-emerald-500", "bg-emerald-50");
+          showFeedback(q.id, "info", `💡 Answer: <strong>${q.displayAns}</strong>`);
+        });
+      }
+
+      if (sec === "R_G") {
+        data_R_G.forEach(q => {
+          q.ans.forEach((expected, idx) => {
+            const inp = document.getElementById(`wb-${q.id}_${idx}`);
+            inp.setAttribute("data-value", expected);
+            inp.classList.remove("border-dashed", "border-indigo-300", "bg-indigo-50/40", "border-rose-500", "bg-rose-50");
+            inp.classList.add("border-solid", "border-emerald-500", "bg-emerald-50");
+            inp.innerHTML = `<span class="font-extrabold text-emerald-800">${expected}</span>`;
+          });
+          showFeedback(q.id, "info", `💡 Answer: <strong>${q.ans.join(" → ")}</strong>`);
+        });
+        syncRGWordBankUsedState();
+      }
+
+      if (sec === "R_H") {
+        data_R_H.forEach(d => showDictPassage(d.id));
+      }
+
+      if (sec === "G_A") {
+        data_G_A.forEach(item => {
+          const actCode = document.getElementById(`ga-act-${item.id}`).querySelector("span").textContent;
+          const pasCode = document.getElementById(`ga-pas-${item.id}`).querySelector("span").textContent;
+          state.matchGA.active[item.id] = { formulaId: item.id, code: actCode };
+          state.matchGA.passive[item.id] = { formulaId: item.id, code: pasCode };
+
+          const bAct = document.getElementById(`ga-badge-act-${item.id}`);
+          const bPas = document.getElementById(`ga-badge-pas-${item.id}`);
+          bAct.textContent = `Active: [${actCode}] ${item.active}`;
+          bAct.className = "px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+          bPas.textContent = `Passive: [${pasCode}] ${item.passive}`;
+          bPas.className = "px-2 py-0.5 rounded bg-amber-100 text-amber-800";
+
+          const card = document.getElementById(`ga-tense-${item.id}`);
+          card.classList.remove("wrong-shake", "selected");
+          card.classList.add("matched");
+        });
+      }
+
+      if (["G_C", "G_D", "G_E", "G_G"].includes(sec)) {
+        const map = { G_C: data_G_C, G_D: data_G_D, G_E: data_G_E, G_G: data_G_G };
+        map[sec].forEach(q => {
+          q.ans.forEach((validArr, idx) => {
+            const inp = document.getElementById(`gfill-${q.id}-${idx}`);
+            inp.value = validArr[0];
+            inp.classList.remove("border-rose-500", "bg-rose-50");
+            inp.classList.add("border-emerald-500", "bg-emerald-50");
+          });
+          const ansText = q.ans.map(a => a.join(" / ")).join(" ... ");
+          showFeedback(q.id, "info", `💡 Answer: <strong>${ansText}</strong>`);
+        });
+      }
+    }
+
+    // --- RESET SECTION (RESTORE TO CLEAN INITIAL STATE) ---
+    function resetSection(sec) {
+      if (sec === "R_A") {
+        state.matchRA = { unit2: {}, unit3: {}, selectedWord: null };
+        ["unit2", "unit3"].forEach(uKey => {
+          data_R_A[uKey].forEach(item => {
+            delete state.scores[item.id];
+            const card = document.getElementById(`ra-word-${item.id}`);
+            card.classList.remove("matched", "wrong-shake", "selected");
+            const tag = document.getElementById(`ra-tag-${item.id}`);
+            tag.textContent = "";
+            tag.classList.add("hidden");
+          });
+          document.getElementById(`status-ra-${uKey}`).textContent = `Matched: 0 / 10`;
+        });
+      }
+
+      if (["R_B", "R_C", "R_D", "G_B", "G_F", "G_H", "G_I"].includes(sec)) {
+        const map = { R_B: data_R_B, R_C: data_R_C, R_D: data_R_D, G_B: data_G_B, G_F: data_G_F, G_H: data_G_H, G_I: data_G_I };
+        map[sec].forEach(q => {
+          delete state.mcq[q.id];
+          delete state.scores[q.id];
+          document.querySelectorAll(`.mcq-btn-${q.id}`).forEach(btn => {
+            btn.classList.remove("border-emerald-500", "bg-emerald-50", "text-emerald-800", "border-rose-500", "bg-rose-50", "text-rose-800", "border-indigo-600", "bg-indigo-50", "text-indigo-700");
+          });
+          clearFeedback(q.id);
+        });
+      }
+
+      if (sec === "R_E" || sec === "G_J") {
+        const list = sec === "R_E" ? data_R_E : data_G_J;
+        list.forEach(q => {
+          delete state.scores[q.id];
+          const shuffledTokens = shuffleArray(q.tokens.map((t, idx) => ({ text: t, origIdx: idx })));
+          state.reorder[q.id] = { selected: [], pool: shuffledTokens };
+          refreshReorderUI(q.id);
+          clearFeedback(q.id);
+        });
+      }
+
+      if (sec === "R_F") {
+        data_R_F.forEach(q => {
+          delete state.scores[q.id];
+          const inp = document.getElementById(`inp-${q.id}`);
+          inp.value = "";
+          inp.classList.remove("border-emerald-500", "bg-emerald-50", "border-rose-500", "bg-rose-50");
+          clearFeedback(q.id);
+        });
+      }
+
+      if (sec === "R_G") {
+        render_R_G();
+        data_R_G.forEach(q => {
+          delete state.scores[q.id];
+          clearFeedback(q.id);
+        });
+        lucide.createIcons();
+      }
+
+      if (sec === "R_H") {
+        data_R_H.forEach(d => resetDictPassage(d.id));
+      }
+
+      if (sec === "G_A") {
+        state.matchGA = { active: {}, passive: {}, selectedTense: null, selectedType: null };
+        data_G_A.forEach(item => {
+          delete state.scores[item.id];
+          const card = document.getElementById(`ga-tense-${item.id}`);
+          card.classList.remove("matched", "wrong-shake", "selected");
+          const bAct = document.getElementById(`ga-badge-act-${item.id}`);
+          const bPas = document.getElementById(`ga-badge-pas-${item.id}`);
+          bAct.textContent = "Active: Unmatched";
+          bAct.className = "px-2 py-0.5 rounded bg-slate-100 text-slate-400";
+          bPas.textContent = "Passive: Unmatched";
+          bPas.className = "px-2 py-0.5 rounded bg-slate-100 text-slate-400";
+        });
+      }
+
+      if (["G_C", "G_D", "G_E", "G_G"].includes(sec)) {
+        const map = { G_C: data_G_C, G_D: data_G_D, G_E: data_G_E, G_G: data_G_G };
+        map[sec].forEach(q => {
+          delete state.scores[q.id];
+          q.ans.forEach((_, idx) => {
+            const inp = document.getElementById(`gfill-${q.id}-${idx}`);
+            inp.value = "";
+            inp.classList.remove("border-emerald-500", "bg-emerald-50", "border-rose-500", "bg-rose-50");
+          });
+          clearFeedback(q.id);
+        });
+      }
+
+      updateGlobalScore();
+    }
+
+
+    // --- INDIVIDUAL QUESTION CHECK & SHOW ANSWER HELPERS ---
+    function checkRAItem(unitKey, itemId, e) {
+      if (e) e.stopPropagation();
+      const picked = state.matchRA[unitKey][itemId];
+      const card = document.getElementById(`ra-word-${itemId}`);
+      card.classList.remove("matched", "wrong-shake");
+      if (picked && picked.defId === itemId) {
+        card.classList.add("matched");
+        state.scores[itemId] = 1;
+      } else {
+        card.classList.add("wrong-shake");
+        state.scores[itemId] = 0;
+      }
+      updateGlobalScore();
+    }
+
+    function showRAItem(unitKey, itemId, e) {
+      if (e) e.stopPropagation();
+      const defEl = document.getElementById(`ra-def-${itemId}`);
+      const letter = defEl.querySelector("span").textContent;
+      state.matchRA[unitKey][itemId] = { defId: itemId, letter };
+      const tag = document.getElementById(`ra-tag-${itemId}`);
+      tag.textContent = `Answer [${letter}]`;
+      tag.classList.remove("hidden");
+      const card = document.getElementById(`ra-word-${itemId}`);
+      card.classList.remove("wrong-shake", "selected");
+      card.classList.add("matched");
+      document.getElementById(`status-ra-${unitKey}`).textContent = `Matched: ${Object.keys(state.matchRA[unitKey]).length} / 10`;
+    }
+
+    function checkGAItem(itemId, e) {
+      if (e) e.stopPropagation();
+      const actPick = state.matchGA.active[itemId];
+      const pasPick = state.matchGA.passive[itemId];
+      const ok = actPick && pasPick && actPick.formulaId === itemId && pasPick.formulaId === itemId;
+      state.scores[itemId] = ok ? 1 : 0;
+      const card = document.getElementById(`ga-tense-${itemId}`);
+      card.classList.remove("matched", "wrong-shake");
+      card.classList.add(ok ? "matched" : "wrong-shake");
+      updateGlobalScore();
+    }
+
+    function showGAItem(itemId, e) {
+      if (e) e.stopPropagation();
+      const item = data_G_A.find(x => x.id === itemId);
+      if (!item) return;
+      const actCode = document.getElementById(`ga-act-${item.id}`).querySelector("span").textContent;
+      const pasCode = document.getElementById(`ga-pas-${item.id}`).querySelector("span").textContent;
+      state.matchGA.active[item.id] = { formulaId: item.id, code: actCode };
+      state.matchGA.passive[item.id] = { formulaId: item.id, code: pasCode };
+
+      const bAct = document.getElementById(`ga-badge-act-${item.id}`);
+      const bPas = document.getElementById(`ga-badge-pas-${item.id}`);
+      bAct.textContent = `Active: [${actCode}] ${item.active}`;
+      bAct.className = "px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+      bPas.textContent = `Passive: [${pasCode}] ${item.passive}`;
+      bPas.className = "px-2 py-0.5 rounded bg-amber-100 text-amber-800";
+
+      const card = document.getElementById(`ga-tense-${item.id}`);
+      card.classList.remove("wrong-shake", "selected");
+      card.classList.add("matched");
+    }
+
+    function checkItem(sec, qid) {
+      if (["R_B", "R_C", "R_D", "G_B", "G_F", "G_H", "G_I"].includes(sec)) {
+        const map = { R_B: data_R_B, R_C: data_R_C, R_D: data_R_D, G_B: data_G_B, G_F: data_G_F, G_H: data_G_H, G_I: data_G_I };
+        const q = map[sec].find(x => x.id === qid);
+        if (!q) return;
+        const picked = state.mcq[q.id];
+        const ok = picked === q.ans;
+        state.scores[q.id] = ok ? 1 : 0;
+        document.querySelectorAll(`.mcq-btn-${q.id}`).forEach(btn => {
+          const optVal = btn.getAttribute("data-opt");
+          btn.classList.remove("border-emerald-500", "bg-emerald-50", "text-emerald-800", "border-rose-500", "bg-rose-50", "text-rose-800");
+          if (optVal === picked) {
+            btn.classList.add(ok ? "border-emerald-500" : "border-rose-500", ok ? "bg-emerald-50" : "bg-rose-50", ok ? "text-emerald-800" : "text-rose-800");
+          }
+        });
+        const ansDisplay = q.verbHint ? `${q.ans} (${q.verbHint})` : q.ans;
+        showFeedback(q.id, ok, ok ? `✅ Correct! Answer: <strong>${ansDisplay}</strong>` : `❌ Incorrect. Correct answer: <strong>${ansDisplay}</strong>`);
+      } else if (sec === "R_E" || sec === "G_J") {
+        const list = sec === "R_E" ? data_R_E : data_G_J;
+        const q = list.find(x => x.id === qid);
+        if (!q) return;
+        const d = state.reorder[q.id];
+        const userSentence = d.selected.map(i => d.pool[i].text).join(" ");
+        const ok = normalize(userSentence) === normalize(q.ans);
+        state.scores[q.id] = ok ? 1 : 0;
+        showFeedback(q.id, ok, ok ? `✅ Correct!` : `❌ Incorrect. Answer: <strong>${q.ans}</strong>`);
+      } else if (sec === "R_F") {
+        const q = data_R_F.find(x => x.id === qid);
+        if (!q) return;
+        const val = normalize(document.getElementById(`inp-${q.id}`).value);
+        const ok = val.length > 0 && q.valid.some(v => val.includes(normalize(v)) || (normalize(v).includes(val) && val.length >= 4));
+        state.scores[q.id] = ok ? 1 : 0;
+        showFeedback(q.id, ok, ok ? `✅ Correct! Answer: <strong>${q.displayAns}</strong>` : `❌ Incorrect. Answer: <strong>${q.displayAns}</strong>`);
+      } else if (sec === "R_G") {
+        const q = data_R_G.find(x => x.id === qid);
+        if (!q) return;
+        let allOk = true;
+        q.ans.forEach((expected, idx) => {
+          const inp = document.getElementById(`wb-${q.id}_${idx}`);
+          const val = inp.getAttribute("data-value") || "";
+          const ok = normalize(val) === normalize(expected);
+          inp.classList.remove("border-emerald-500", "bg-emerald-50", "border-rose-500", "bg-rose-50");
+          inp.classList.add(ok ? "border-emerald-500" : "border-rose-500", ok ? "bg-emerald-50" : "bg-rose-50");
+          if (!ok) allOk = false;
+        });
+        state.scores[q.id] = allOk ? 1 : 0;
+        showFeedback(q.id, allOk, allOk ? `✅ Correct!` : `❌ Incorrect. Correct order: <strong>${q.ans.join(" → ")}</strong>`);
+      } else if (["G_C", "G_D", "G_E", "G_G"].includes(sec)) {
+        const map = { G_C: data_G_C, G_D: data_G_D, G_E: data_G_E, G_G: data_G_G };
+        const q = map[sec].find(x => x.id === qid);
+        if (!q) return;
+        let allOk = true;
+        q.ans.forEach((validArr, idx) => {
+          const inp = document.getElementById(`gfill-${q.id}-${idx}`);
+          const userVal = normalize(inp.value);
+          const ok = validArr.some(v => normalize(v) === userVal);
+          inp.classList.remove("border-emerald-500", "bg-emerald-50", "border-rose-500", "bg-rose-50");
+          inp.classList.add(ok ? "border-emerald-500" : "border-rose-500", ok ? "bg-emerald-50" : "bg-rose-50");
+          if (!ok) allOk = false;
+        });
+        state.scores[q.id] = allOk ? 1 : 0;
+        const ansText = q.ans.map(a => a[0]).join(" ... ");
+        showFeedback(q.id, allOk, allOk ? `✅ Correct!` : `❌ Incorrect. Answer: <strong>${ansText}</strong>`);
+      }
+      updateGlobalScore();
+    }
+
+    function showItem(sec, qid) {
+      if (["R_B", "R_C", "R_D", "G_B", "G_F", "G_H", "G_I"].includes(sec)) {
+        const map = { R_B: data_R_B, R_C: data_R_C, R_D: data_R_D, G_B: data_G_B, G_F: data_G_F, G_H: data_G_H, G_I: data_G_I };
+        const q = map[sec].find(x => x.id === qid);
+        if (!q) return;
+        state.mcq[q.id] = q.ans;
+        document.querySelectorAll(`.mcq-btn-${q.id}`).forEach(btn => {
+          const optVal = btn.getAttribute("data-opt");
+          btn.classList.remove("border-rose-500", "bg-rose-50", "text-rose-800", "border-indigo-600", "bg-indigo-50");
+          if (optVal === q.ans) {
+            btn.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+          }
+        });
+        const ansDisplay = q.verbHint ? `${q.ans} (${q.verbHint})` : q.ans;
+        showFeedback(q.id, "info", `💡 Answer: <strong>${ansDisplay}</strong>`);
+      } else if (sec === "R_E" || sec === "G_J") {
+        const list = sec === "R_E" ? data_R_E : data_G_J;
+        const q = list.find(x => x.id === qid);
+        if (!q) return;
+        const ansEl = document.getElementById(`reorder-ans-${q.id}`);
+        ansEl.innerHTML = q.tokens.map(t => `
+          <span class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-sm shadow-sm">${t}</span>
+        `).join("");
+        showFeedback(q.id, "info", `💡 Answer: <strong>${q.ans}</strong>`);
+      } else if (sec === "R_F") {
+        const q = data_R_F.find(x => x.id === qid);
+        if (!q) return;
+        const inp = document.getElementById(`inp-${q.id}`);
+        inp.value = q.displayAns;
+        inp.classList.add("border-emerald-500", "bg-emerald-50");
+        showFeedback(q.id, "info", `💡 Answer: <strong>${q.displayAns}</strong>`);
+      } else if (sec === "R_G") {
+        const q = data_R_G.find(x => x.id === qid);
+        if (!q) return;
+        q.ans.forEach((expected, idx) => {
+          const inp = document.getElementById(`wb-${q.id}_${idx}`);
+          inp.setAttribute("data-value", expected);
+          inp.classList.remove("border-dashed", "border-indigo-300", "bg-indigo-50/40", "border-rose-500", "bg-rose-50");
+          inp.classList.add("border-solid", "border-emerald-500", "bg-emerald-50");
+          inp.innerHTML = `<span class="font-extrabold text-emerald-800">${expected}</span>`;
+        });
+        syncRGWordBankUsedState();
+        showFeedback(q.id, "info", `💡 Answer: <strong>${q.ans.join(" → ")}</strong>`);
+      } else if (["G_C", "G_D", "G_E", "G_G"].includes(sec)) {
+        const map = { G_C: data_G_C, G_D: data_G_D, G_E: data_G_E, G_G: data_G_G };
+        const q = map[sec].find(x => x.id === qid);
+        if (!q) return;
+        q.ans.forEach((validArr, idx) => {
+          const inp = document.getElementById(`gfill-${q.id}-${idx}`);
+          inp.value = validArr[0];
+          inp.classList.remove("border-rose-500", "bg-rose-50");
+          inp.classList.add("border-emerald-500", "bg-emerald-50");
+        });
+        const ansText = q.ans.map(a => a.join(" / ")).join(" ... ");
+        showFeedback(q.id, "info", `💡 Answer: <strong>${ansText}</strong>`);
+      }
+    }
+
+    const ALL_SECTIONS = ["R_A", "R_B", "R_C", "R_D", "R_E", "R_F", "R_G", "R_H", "G_A", "G_B", "G_C", "G_D", "G_E", "G_F", "G_G", "G_H", "G_I", "G_J"];
+
+    function globalCheckAll() {
+      ALL_SECTIONS.forEach(sec => checkSection(sec));
+    }
+
+    function globalShowAll() {
+      ALL_SECTIONS.forEach(sec => showSection(sec));
+    }
+
+    function globalResetAll() {
+      ALL_SECTIONS.forEach(sec => resetSection(sec));
+    }
+
+    /* ==========================================================================
+       5. INITIALIZE ON LOAD
+       ========================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      render_R_A();
+      renderMCQGrid("container-R_B", data_R_B, "R_B");
+      renderMCQGrid("container-R_C", data_R_C, "R_C");
+      renderMCQGrid("container-R_D", data_R_D, "R_D", false);
+      renderReorderSection("container-R_E", data_R_E, "R_E");
+      render_R_F();
+      render_R_G();
+      render_R_H();
+
+      render_G_A();
+      renderMCQGrid("container-G_B", data_G_B, "G_B", false);
+      renderGrammarFill("container-G_C", data_G_C);
+      renderGrammarFill("container-G_D", data_G_D);
+      renderGrammarFill("container-G_E", data_G_E);
+      render_G_F();
+      renderGrammarFill("container-G_G", data_G_G);
+      renderMCQGrid("container-G_H", data_G_H, "G_H", false);
+      renderMCQGrid("container-G_I", data_G_I, "G_I", false);
+      renderReorderSection("container-G_J", data_G_J, "G_J");
+
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
